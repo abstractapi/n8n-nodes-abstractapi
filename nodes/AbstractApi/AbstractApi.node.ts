@@ -10,6 +10,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
 
+import { version } from '../../package.json';
 import { checkItem, type ApiAnswer } from './check';
 import { PRODUCTS, productOf, simplify, type ProductId } from './products';
 
@@ -158,7 +159,7 @@ export class AbstractApi implements INodeType {
 					qs: { [product.param]: value },
 					headers: {
 						Accept: 'application/json',
-						'User-Agent': 'abstractapi-n8n-node',
+						'User-Agent': `abstractapi-n8n-node/${version}`,
 						'X-Abstract-Source': 'n8n',
 					},
 					json: true,

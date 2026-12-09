@@ -45,7 +45,6 @@ export async function checkItem(
 			`This is not ${product.aNoun}. Nothing was checked and it does not use a request.`,
 		);
 
-	let retryAfter = DEFAULT_RETRY_AFTER_S;
 	for (let tries = 1; ; tries++) {
 		let answer: ApiAnswer;
 		try {
@@ -72,7 +71,7 @@ export async function checkItem(
 			answer.statusCode === 429 &&
 			(error?.code === undefined || error.code === 'too_many_requests')
 		) {
-			retryAfter = retryAfterSeconds(answer.headers);
+			const retryAfter = retryAfterSeconds(answer.headers);
 			if (tries >= MAX_TRIES || retryAfter > MAX_RETRY_AFTER_S) break;
 			await wait(retryAfter * 1000);
 			continue;
@@ -174,11 +173,20 @@ function retryAfterSeconds(headers: Record<string, unknown>): number {
 	return Number.isFinite(seconds) && seconds >= 0 ? seconds : DEFAULT_RETRY_AFTER_S;
 }
 
+/**
+ * n8n wraps a transport error in a `NodeApiError` that replaces the message with its own text ("The
+ * connection timed out…", "The connection was aborted…") and keeps the original error in `cause` and
+ * its message in `messages`. Read all of them: the node sets a timeout, so an aborted call is one.
+ */
 function isTimeout(error: unknown): boolean {
-	const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
-	return (
-		code === 'ECONNABORTED' ||
-		code === 'ETIMEDOUT' ||
-		(typeof message === 'string' && /timeout/i.test(message))
-	);
+	const { code, message, messages, cause } = (error ?? {}) as {
+		code?: unknown;
+		message?: unknown;
+		messages?: unknown;
+		cause?: { code?: unknown; message?: unknown };
+	};
+	const codes = [code, cause?.code];
+	if (codes.some((c) => c === 'ECONNABORTED' || c === 'ETIMEDOUT')) return true;
+	const texts = [message, cause?.message, ...(Array.isArray(messages) ? messages : [])];
+	return texts.some((t) => typeof t === 'string' && /time(d)? ?out|aborted/i.test(t));
 }

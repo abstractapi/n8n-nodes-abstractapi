@@ -1,6 +1,7 @@
 // Runs against the built package (`npm test` builds first), with the transport faked: no network.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { NodeApiError } = require('n8n-workflow');
 
 const { checkItem, MAX_TRIES } = require('../dist/nodes/AbstractApi/check.js');
 const { PRODUCTS, simplify } = require('../dist/nodes/AbstractApi/products.js');
@@ -108,16 +109,30 @@ test('a refusal never repeats the API key or the API body', async () => {
 	assert.match(result.refusal.message, /Abstract API Email Intelligence credential/);
 });
 
-test('a transport error is a network refusal', async () => {
-	const timeout = Object.assign(new Error('timeout of 20000ms exceeded'), { code: 'ECONNABORTED' });
-	for (const [error, text] of [
-		[timeout, /did not answer in time/],
-		[new Error('getaddrinfo ENOTFOUND'), /Could not reach/],
-	]) {
-		const { send } = fake(error);
-		const result = await checkItem(email, 'a@b.co', send, noWait);
-		assert.equal(result.refusal.code, 'network_error');
-		assert.match(result.refusal.message, text);
+test('a transport error is a network refusal, also once n8n wraps it', async () => {
+	const node = {
+		id: '1',
+		name: 'Abstract API',
+		type: 'abstractApi',
+		typeVersion: 1,
+		position: [0, 0],
+		parameters: {},
+	};
+	const transport = (message, code) => Object.assign(new Error(message), { code });
+	const cases = [
+		[transport('timeout of 20000ms exceeded', 'ECONNABORTED'), /did not answer in time/],
+		[transport('connect ETIMEDOUT 1.2.3.4:443', 'ETIMEDOUT'), /did not answer in time/],
+		[transport('getaddrinfo ENOTFOUND host', 'ENOTFOUND'), /Could not reach/],
+		[transport('socket hang up', 'ECONNRESET'), /Could not reach/],
+	];
+	for (const [error, text] of cases) {
+		// The raw error, and the NodeApiError that n8n's httpRequestWithAuthentication throws instead.
+		for (const thrown of [error, new NodeApiError(node, error)]) {
+			const { send } = fake(thrown);
+			const result = await checkItem(email, 'a@b.co', send, noWait);
+			assert.equal(result.refusal.code, 'network_error');
+			assert.match(result.refusal.message, text, `${thrown.constructor.name}: ${thrown.message}`);
+		}
 	}
 });
 
