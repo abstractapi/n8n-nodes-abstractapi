@@ -1,0 +1,18 @@
+{
+	"node": "@abstractapi/n8n-nodes-abstractapi.abstractApi",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage", "Marketing & Content", "Utility"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/abstractapi/n8n-nodes-abstractapi?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/abstractapi/n8n-nodes-abstractapi?tab=readme-ov-file"
+			}
+		]
+	}
+}
