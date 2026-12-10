@@ -1,0 +1,67 @@
+{
+	"name": "@abstractapi/n8n-nodes-abstractapi",
+	"version": "0.1.0",
+	"description": "Check email addresses, phone numbers and IP addresses with Abstract API in your n8n workflows",
+	"license": "MIT",
+	"homepage": "https://github.com/abstractapi/n8n-nodes-abstractapi#readme",
+	"bugs": {
+		"url": "https://github.com/abstractapi/n8n-nodes-abstractapi/issues"
+	},
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"abstract api",
+		"email validation",
+		"email verification",
+		"phone validation",
+		"ip geolocation",
+		"ip intelligence"
+	],
+	"author": {
+		"name": "Abstract API",
+		"email": "libraries@abstractapi.com",
+		"url": "https://www.abstractapi.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/abstractapi/n8n-nodes-abstractapi.git"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"test": "n8n-node build && node --test 'test/*.test.js'"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/AbstractApiEmailIntelligenceApi.credentials.js",
+			"dist/credentials/AbstractApiPhoneIntelligenceApi.credentials.js",
+			"dist/credentials/AbstractApiIpIntelligenceApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/AbstractApi/AbstractApi.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.5.4",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
