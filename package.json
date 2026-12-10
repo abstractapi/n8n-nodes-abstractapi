@@ -1,6 +1,6 @@
 {
 	"name": "@abstractapi/n8n-nodes-abstractapi",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Check email addresses, phone numbers and IP addresses with Abstract API in your n8n workflows",
 	"license": "MIT",
 	"homepage": "https://github.com/abstractapi/n8n-nodes-abstractapi#readme",
